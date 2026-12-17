@@ -4,6 +4,8 @@ Panel web para gestionar el acopio de leche, el control de calidad, el pago a pr
 
 Trabaja junto a la app móvil y de escritorio [AcopioLeche](https://github.com/DayronAR/Proyecto-AcopiodeLeche), que registra el acopio en el campo sin conexión y se sincroniza con esta web a través de su API.
 
+![Panel de control](docs/capturas/panel.png)
+
 ## Qué hace
 
 | Área | Módulos |
@@ -14,6 +16,10 @@ Trabaja junto a la app móvil y de escritorio [AcopioLeche](https://github.com/D
 | Producción | Recetas, producción de derivados, insumos lácteos, inventario, compras |
 | Ventas | Productos de venta, ventas con comprobante e IGV |
 | Gestión | Reuniones y asistencia, reclamos, reportes en PDF y Excel, auditoría, usuarios por rol |
+
+| Control de calidad | Reportes PDF y Excel |
+| --- | --- |
+| ![Calidad](docs/capturas/calidad.png) | ![Reportes](docs/capturas/reportes.png) |
 
 ## Tecnologías
 
