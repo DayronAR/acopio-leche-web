@@ -1,0 +1,327 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* Modo oscuro por clase en <html> (lo pone resources/js/app.js según la preferencia guardada). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    /* Plus Jakarta Sans, la misma familia de la app móvil. --font-display queda como alias por
+       compatibilidad con las clases ya usadas en las vistas. */
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    /* Identidad EcoLácteos Huata — la paleta de la app móvil (verde oscuro + ámbar sobre blanco).
+       Todo el panel usa estos tokens: el modo oscuro solo los redefine más abajo. */
+    --color-brand-dark: #2d4f2b; /* verde de marca: títulos, botones oscuros, activo */
+    --color-brand-medium: #2e7d4f; /* verde de éxito / aceptado */
+    --color-brand-dark-hover: #223d21;
+
+    --color-brand-amber: #ffb823; /* acento: acción principal */
+    --color-brand-amber-text: #8a6612;
+    --color-brand-amber-soft: #fff4d9;
+
+    --color-brand-red: #c0392b;
+    --color-brand-red-soft: #fdecea;
+
+    --color-brand-bg: #f6f5f1; /* fondo general, casi blanco cálido */
+    --color-superficie: #ffffff; /* tarjetas, tablas, modales */
+    --color-brand-light: #ebe8e1; /* bordes y separadores */
+
+    --color-brand-text: #1c2a1b;
+    --color-brand-text-secondary: #687068;
+
+    --shadow-tarjeta: 0 1px 2px rgb(28 42 27 / 0.04), 0 8px 24px -12px rgb(28 42 27 / 0.12);
+    --shadow-tarjeta-elevada: 0 2px 4px rgb(28 42 27 / 0.05), 0 18px 40px -16px rgb(28 42 27 / 0.22);
+}
+
+.dark {
+    color-scheme: dark;
+    --color-brand-dark: #6fa76a;
+    --color-brand-medium: #6fbf8a;
+    --color-brand-dark-hover: #5a9156;
+
+    --color-brand-amber: #ffb823;
+    --color-brand-amber-text: #f5c451;
+    --color-brand-amber-soft: #3a2f14;
+
+    --color-brand-red: #ef7a66;
+    --color-brand-red-soft: #3b1f1a;
+
+    --color-brand-bg: #0e120e;
+    --color-superficie: #161b16;
+    --color-brand-light: #263026;
+
+    --color-brand-text: #e9eee8;
+    --color-brand-text-secondary: #9ba59a;
+
+    --shadow-tarjeta: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    --shadow-tarjeta-elevada: 0 2px 4px rgb(0 0 0 / 0.45), 0 18px 40px -16px rgb(0 0 0 / 0.75);
+}
+
+@layer base {
+    body {
+        background-color: var(--color-brand-bg);
+        color: var(--color-brand-text);
+    }
+
+    /* Los campos sin fondo propio toman el de la tarjeta (en oscuro no quedan blancos). */
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+        background-color: var(--color-superficie);
+        color: var(--color-brand-text);
+    }
+}
+
+/* ---------- Controles ---------- */
+@layer base {
+    /* Listas desplegables con la flecha propia (la del navegador quedaba pegada al borde y
+       desalineada) y la misma altura que los campos de texto. */
+    select:not([multiple]) {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23687068' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.85rem center;
+        background-size: 1rem;
+        padding-right: 2.5rem !important;
+        cursor: pointer;
+    }
+
+    .dark select:not([multiple]) {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ba59a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+
+    input[type='checkbox'],
+    input[type='radio'] {
+        accent-color: var(--color-brand-dark);
+    }
+
+    th {
+        white-space: nowrap;
+    }
+}
+
+/* Acciones de una fila (Ver, Editar, Anular…): pastilla con ícono y fondo suave. */
+.accion {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: middle;
+    transition:
+        background-color 0.2s ease,
+        transform 0.15s ease;
+}
+
+.accion:active {
+    transform: scale(0.96);
+}
+
+.accion-verde {
+    background-color: color-mix(in srgb, var(--color-brand-dark) 10%, transparent);
+    color: var(--color-brand-dark);
+}
+
+.accion-verde:hover {
+    background-color: color-mix(in srgb, var(--color-brand-dark) 18%, transparent);
+}
+
+.accion-roja {
+    background-color: var(--color-brand-red-soft);
+    color: var(--color-brand-red);
+}
+
+.accion-roja:hover {
+    background-color: color-mix(in srgb, var(--color-brand-red) 18%, transparent);
+}
+
+.accion-neutra {
+    background-color: var(--color-brand-bg);
+    color: var(--color-brand-text-secondary);
+}
+
+.accion-neutra:hover {
+    color: var(--color-brand-text);
+    background-color: var(--color-brand-light);
+}
+
+/* La celda de acciones no se parte en dos líneas. */
+td:has(> .accion) {
+    white-space: nowrap;
+}
+
+/* ---------- Animaciones del panel ----------
+   Entrada: el contenido aparece desenfocado y sube un poco, pieza por pieza. Corre cada vez que
+   se carga una pantalla (también con wire:navigate, que trae DOM nuevo); las actualizaciones de
+   Livewire conservan los nodos y no vuelven a animar. */
+@keyframes entrar-desenfocado {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+        filter: blur(8px);
+    }
+    /* "none" y no blur(0)/translate(0): al terminar no debe quedar ningún filter ni transform,
+       porque crearían un contenedor nuevo para lo que va con position: fixed (mapas, menús). */
+    to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}
+
+@keyframes crecer-ancho {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes crecer-barra {
+    from {
+        transform: scaleY(0);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+
+.entrada > *,
+.entrada > * > *,
+.entrada .grid > *,
+.entrada tbody > tr {
+    animation: entrar-desenfocado 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Turno de cada pieza: el título, luego cada bloque, y adentro sus tarjetas/filas. */
+.entrada > :nth-child(1) { animation-delay: 0.05s; }
+.entrada > :nth-child(2) { animation-delay: 0.15s; }
+.entrada > :nth-child(3) { animation-delay: 0.25s; }
+.entrada > :nth-child(4) { animation-delay: 0.35s; }
+.entrada > :nth-child(n + 5) { animation-delay: 0.45s; }
+
+.entrada > * > :nth-child(1) { animation-delay: 0.15s; }
+.entrada > * > :nth-child(2) { animation-delay: 0.25s; }
+.entrada > * > :nth-child(3) { animation-delay: 0.35s; }
+.entrada > * > :nth-child(4) { animation-delay: 0.45s; }
+.entrada > * > :nth-child(5) { animation-delay: 0.55s; }
+.entrada > * > :nth-child(n + 6) { animation-delay: 0.65s; }
+
+.entrada .grid > :nth-child(1) { animation-delay: 0.2s; }
+.entrada .grid > :nth-child(2) { animation-delay: 0.3s; }
+.entrada .grid > :nth-child(3) { animation-delay: 0.4s; }
+.entrada .grid > :nth-child(4) { animation-delay: 0.5s; }
+.entrada .grid > :nth-child(5) { animation-delay: 0.6s; }
+.entrada .grid > :nth-child(n + 6) { animation-delay: 0.7s; }
+
+.entrada tbody > tr:nth-child(1) { animation-delay: 0.35s; }
+.entrada tbody > tr:nth-child(2) { animation-delay: 0.41s; }
+.entrada tbody > tr:nth-child(3) { animation-delay: 0.47s; }
+.entrada tbody > tr:nth-child(4) { animation-delay: 0.53s; }
+.entrada tbody > tr:nth-child(5) { animation-delay: 0.59s; }
+.entrada tbody > tr:nth-child(6) { animation-delay: 0.65s; }
+.entrada tbody > tr:nth-child(7) { animation-delay: 0.71s; }
+.entrada tbody > tr:nth-child(8) { animation-delay: 0.77s; }
+.entrada tbody > tr:nth-child(n + 9) { animation-delay: 0.83s; }
+
+/* Barras de un gráfico: crecen desde abajo, una tras otra (--i = posición). */
+.barra-crece {
+    transform-origin: bottom;
+    animation: crecer-barra 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(0.45s + var(--i, 0) * 0.07s);
+}
+
+/* Modales: aparecen enfocándose y creciendo un poco. */
+@keyframes modal-aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+        filter: blur(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}
+
+.modal-aparecer {
+    animation: modal-aparecer 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Tarjeta que se eleva al pasar el mouse. */
+.elevable {
+    transition:
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.25s ease;
+}
+
+.elevable:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-tarjeta-elevada);
+}
+
+/* Cambio de tema: el tema nuevo se abre en círculo desde el botón (View Transitions API). */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .entrada > *,
+    .entrada > * > *,
+    .entrada .grid > *,
+    .entrada tbody > tr,
+    .barra-crece,
+    .modal-aparecer {
+        animation: none !important;
+    }
+
+    .elevable:hover {
+        transform: none;
+    }
+}
+
+/* ---------- Scroll del contenido ---------- */
+@supports not selector(::-webkit-scrollbar) {
+    .content-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--color-brand-text) 25%, transparent) transparent;
+    }
+}
+
+.content-scroll::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+.content-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.content-scroll::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--color-brand-text) 20%, transparent);
+    border-radius: 9999px;
+}
+
+.content-scroll::-webkit-scrollbar-button {
+    display: none;
+}
+
+/* Fila de pestañas con scroll horizontal sin barra visible (en celular). */
+.sin-barra {
+    scrollbar-width: none;
+}
+
+.sin-barra::-webkit-scrollbar {
+    display: none;
+}
